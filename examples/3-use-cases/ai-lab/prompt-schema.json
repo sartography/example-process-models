@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Prompt",
+  "type": "object",
+  "required": ["new_prompt"],
+  "properties": {
+    "new_prompt": {
+      "type": "string",
+      "title": "New Message to send to LLM:"
+    }
+  }
+}

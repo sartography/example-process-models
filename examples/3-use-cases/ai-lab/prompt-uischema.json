@@ -1,0 +1,8 @@
+{
+  "new_prompt": {
+    "ui:widget": "textarea",
+    "ui:options": {
+      "rows": 5
+    }
+  }
+}

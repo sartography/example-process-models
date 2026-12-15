@@ -1,0 +1,671 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" id="Definitions_loan_decision" name="Loan Decision" namespace="urn:sartography:feel-loan-approval" expressionLanguage="https://www.omg.org/spec/DMN/20240513/FEEL/">
+  <inputData id="monthly_debts_input" name="monthly_debts">
+    <variable id="Variable_monthly_debts" name="monthly_debts" typeRef="number" />
+  </inputData>
+  <inputData id="monthly_income_input" name="monthly_income">
+    <variable id="Variable_monthly_income" name="monthly_income" typeRef="number" />
+  </inputData>
+  <inputData id="loan_amount_input" name="loan_amount">
+    <variable id="Variable_loan_amount" name="loan_amount" typeRef="number" />
+  </inputData>
+  <inputData id="loan_term_months_input" name="loan_term_months">
+    <variable id="Variable_loan_term_months" name="loan_term_months" typeRef="number" />
+  </inputData>
+  <inputData id="credit_score_input" name="credit_score">
+    <variable id="Variable_credit_score" name="credit_score" typeRef="number" />
+  </inputData>
+  <decision id="loan_offer" name="Loan Offer">
+    <variable id="Variable_loan_offer" name="Loan Offer" />
+    <informationRequirement id="Requirement_loan_offer_risk_category">
+      <requiredDecision href="#risk_category" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_loan_offer_loan_status">
+      <requiredDecision href="#loan_status" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_loan_offer_reasons">
+      <requiredDecision href="#reasons" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_loan_offer_monthly_payment">
+      <requiredDecision href="#monthly_payment" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_loan_offer_interest_rate">
+      <requiredDecision href="#interest_rate" />
+    </informationRequirement>
+    <context id="Context_loan_offer">
+      <contextEntry id="ContextEntry_status">
+        <variable id="Variable_entry_status" name="status" typeRef="string" />
+        <literalExpression id="LiteralExpression_entry_status">
+          <text>Loan Status</text>
+        </literalExpression>
+      </contextEntry>
+      <contextEntry id="ContextEntry_reasons">
+        <variable id="Variable_entry_reasons" name="reasons" />
+        <literalExpression id="LiteralExpression_entry_reasons">
+          <text>Reasons</text>
+        </literalExpression>
+      </contextEntry>
+      <contextEntry id="ContextEntry_risk_category">
+        <variable id="Variable_entry_risk_category" name="risk_category" typeRef="string" />
+        <literalExpression id="LiteralExpression_entry_risk_category">
+          <text>Risk Category</text>
+        </literalExpression>
+      </contextEntry>
+      <contextEntry id="ContextEntry_interest_rate">
+        <variable id="Variable_entry_interest_rate" name="interest_rate" typeRef="number" />
+        <literalExpression id="LiteralExpression_entry_interest_rate">
+          <text>Interest Rate</text>
+        </literalExpression>
+      </contextEntry>
+      <contextEntry id="ContextEntry_monthly_payment">
+        <variable id="Variable_entry_monthly_payment" name="monthly_payment" typeRef="number" />
+        <literalExpression id="LiteralExpression_entry_monthly_payment">
+          <text>Monthly Payment</text>
+        </literalExpression>
+      </contextEntry>
+    </context>
+  </decision>
+  <decision id="loan_status" name="Loan Status">
+    <variable id="Variable_loan_status" name="Loan Status" typeRef="string" />
+    <informationRequirement id="Requirement_loan_status_debt_to_income">
+      <requiredDecision href="#debt_to_income" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_loan_status_risk_category">
+      <requiredDecision href="#risk_category" />
+    </informationRequirement>
+    <decisionTable id="DecisionTable_loan_status" hitPolicy="PRIORITY">
+      <input id="Input_loan_status_0" label="Risk Category">
+        <inputExpression id="InputExpression_loan_status_0" typeRef="string">
+          <text>Risk Category</text>
+        </inputExpression>
+      </input>
+      <input id="Input_loan_status_1" label="Debt To Income">
+        <inputExpression id="InputExpression_loan_status_1" typeRef="number">
+          <text>Debt To Income</text>
+        </inputExpression>
+      </input>
+      <output id="Output_loan_status" label="status" name="status" typeRef="string">
+        <outputValues id="OutputValues_loan_status">
+          <text>"decline", "refer", "approve"</text>
+        </outputValues>
+      </output>
+      <rule id="Rule_loan_status_1">
+        <description>Listed first, ranked last: applies only when nothing else does</description>
+        <inputEntry id="Rule_loan_status_1_in0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="Rule_loan_status_1_in1">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="Rule_loan_status_1_out">
+          <text>"approve"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_loan_status_2">
+        <description>Credit score below 580</description>
+        <inputEntry id="Rule_loan_status_2_in0">
+          <text>"very high"</text>
+        </inputEntry>
+        <inputEntry id="Rule_loan_status_2_in1">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="Rule_loan_status_2_out">
+          <text>"decline"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_loan_status_3">
+        <description>Debt-to-income above 43%</description>
+        <inputEntry id="Rule_loan_status_3_in0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="Rule_loan_status_3_in1">
+          <text>&gt; 0.43</text>
+        </inputEntry>
+        <outputEntry id="Rule_loan_status_3_out">
+          <text>"decline"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_loan_status_4">
+        <description>Debt-to-income above 36%</description>
+        <inputEntry id="Rule_loan_status_4_in0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="Rule_loan_status_4_in1">
+          <text>(0.36..0.43]</text>
+        </inputEntry>
+        <outputEntry id="Rule_loan_status_4_out">
+          <text>"refer"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_loan_status_5">
+        <description>High credit risk</description>
+        <inputEntry id="Rule_loan_status_5_in0">
+          <text>"high"</text>
+        </inputEntry>
+        <inputEntry id="Rule_loan_status_5_in1">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="Rule_loan_status_5_out">
+          <text>"refer"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="reasons" name="Reasons">
+    <variable id="Variable_reasons" name="Reasons" />
+    <informationRequirement id="Requirement_reasons_debt_to_income">
+      <requiredDecision href="#debt_to_income" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_reasons_risk_category">
+      <requiredDecision href="#risk_category" />
+    </informationRequirement>
+    <decisionTable id="DecisionTable_reasons" hitPolicy="COLLECT">
+      <input id="Input_reasons_0" label="Risk Category">
+        <inputExpression id="InputExpression_reasons_0" typeRef="string">
+          <text>Risk Category</text>
+        </inputExpression>
+      </input>
+      <input id="Input_reasons_1" label="Debt To Income">
+        <inputExpression id="InputExpression_reasons_1" typeRef="number">
+          <text>Debt To Income</text>
+        </inputExpression>
+      </input>
+      <output id="Output_reasons" label="reason" name="reason" typeRef="string" />
+      <rule id="Rule_reasons_1">
+        <description>Credit score below 580</description>
+        <inputEntry id="Rule_reasons_1_in0">
+          <text>"very high"</text>
+        </inputEntry>
+        <inputEntry id="Rule_reasons_1_in1">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="Rule_reasons_1_out">
+          <text>"Credit score below 580"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_reasons_2">
+        <description>Debt-to-income above 43%</description>
+        <inputEntry id="Rule_reasons_2_in0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="Rule_reasons_2_in1">
+          <text>&gt; 0.43</text>
+        </inputEntry>
+        <outputEntry id="Rule_reasons_2_out">
+          <text>"Debt-to-income above 43%"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_reasons_3">
+        <description>Debt-to-income above 36%</description>
+        <inputEntry id="Rule_reasons_3_in0">
+          <text>-</text>
+        </inputEntry>
+        <inputEntry id="Rule_reasons_3_in1">
+          <text>(0.36..0.43]</text>
+        </inputEntry>
+        <outputEntry id="Rule_reasons_3_out">
+          <text>"Debt-to-income above 36%"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_reasons_4">
+        <description>High credit risk</description>
+        <inputEntry id="Rule_reasons_4_in0">
+          <text>"high"</text>
+        </inputEntry>
+        <inputEntry id="Rule_reasons_4_in1">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="Rule_reasons_4_out">
+          <text>"High credit risk"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="debt_to_income" name="Debt To Income">
+    <variable id="Variable_debt_to_income" name="Debt To Income" typeRef="number" />
+    <informationRequirement id="Requirement_debt_to_income_monthly_payment">
+      <requiredDecision href="#monthly_payment" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_debt_to_income_monthly_debts">
+      <requiredInput href="#monthly_debts_input" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_debt_to_income_monthly_income">
+      <requiredInput href="#monthly_income_input" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_debt_to_income">
+      <text>(monthly_debts + Monthly Payment) / monthly_income</text>
+    </literalExpression>
+  </decision>
+  <decision id="monthly_payment" name="Monthly Payment">
+    <variable id="Variable_monthly_payment" name="Monthly Payment" typeRef="number" />
+    <informationRequirement id="Requirement_monthly_payment_payment_factor">
+      <requiredDecision href="#payment_factor" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_monthly_payment_loan_amount">
+      <requiredInput href="#loan_amount_input" />
+    </informationRequirement>
+    <literalExpression id="LiteralExpression_monthly_payment">
+      <text>loan_amount / 1000 * Payment Factor</text>
+    </literalExpression>
+  </decision>
+  <decision id="payment_factor" name="Payment Factor">
+    <variable id="Variable_payment_factor" name="Payment Factor" typeRef="number" />
+    <informationRequirement id="Requirement_payment_factor_interest_rate">
+      <requiredDecision href="#interest_rate" />
+    </informationRequirement>
+    <informationRequirement id="Requirement_payment_factor_loan_term_months">
+      <requiredInput href="#loan_term_months_input" />
+    </informationRequirement>
+    <decisionTable id="DecisionTable_payment_factor" hitPolicy="UNIQUE">
+      <input id="Input_payment_factor_0" label="Interest Rate">
+        <inputExpression id="InputExpression_payment_factor_0" typeRef="number">
+          <text>Interest Rate</text>
+        </inputExpression>
+      </input>
+      <input id="Input_payment_factor_1" label="loan_term_months">
+        <inputExpression id="InputExpression_payment_factor_1" typeRef="number">
+          <text>loan_term_months</text>
+        </inputExpression>
+      </input>
+      <output id="Output_payment_factor" label="factor" name="factor" typeRef="number" />
+      <rule id="Rule_payment_factor_1">
+        <description>6% for 12 months</description>
+        <inputEntry id="Rule_payment_factor_1_in0">
+          <text>0.06</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_1_in1">
+          <text>12</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_1_out">
+          <text>86.07</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_2">
+        <description>6% for 24 months</description>
+        <inputEntry id="Rule_payment_factor_2_in0">
+          <text>0.06</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_2_in1">
+          <text>24</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_2_out">
+          <text>44.32</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_3">
+        <description>6% for 36 months</description>
+        <inputEntry id="Rule_payment_factor_3_in0">
+          <text>0.06</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_3_in1">
+          <text>36</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_3_out">
+          <text>30.42</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_4">
+        <description>6% for 48 months</description>
+        <inputEntry id="Rule_payment_factor_4_in0">
+          <text>0.06</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_4_in1">
+          <text>48</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_4_out">
+          <text>23.49</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_5">
+        <description>6% for 60 months</description>
+        <inputEntry id="Rule_payment_factor_5_in0">
+          <text>0.06</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_5_in1">
+          <text>60</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_5_out">
+          <text>19.33</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_6">
+        <description>9% for 12 months</description>
+        <inputEntry id="Rule_payment_factor_6_in0">
+          <text>0.09</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_6_in1">
+          <text>12</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_6_out">
+          <text>87.45</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_7">
+        <description>9% for 24 months</description>
+        <inputEntry id="Rule_payment_factor_7_in0">
+          <text>0.09</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_7_in1">
+          <text>24</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_7_out">
+          <text>45.68</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_8">
+        <description>9% for 36 months</description>
+        <inputEntry id="Rule_payment_factor_8_in0">
+          <text>0.09</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_8_in1">
+          <text>36</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_8_out">
+          <text>31.80</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_9">
+        <description>9% for 48 months</description>
+        <inputEntry id="Rule_payment_factor_9_in0">
+          <text>0.09</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_9_in1">
+          <text>48</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_9_out">
+          <text>24.89</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_10">
+        <description>9% for 60 months</description>
+        <inputEntry id="Rule_payment_factor_10_in0">
+          <text>0.09</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_10_in1">
+          <text>60</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_10_out">
+          <text>20.76</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_11">
+        <description>14% for 12 months</description>
+        <inputEntry id="Rule_payment_factor_11_in0">
+          <text>0.14</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_11_in1">
+          <text>12</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_11_out">
+          <text>89.79</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_12">
+        <description>14% for 24 months</description>
+        <inputEntry id="Rule_payment_factor_12_in0">
+          <text>0.14</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_12_in1">
+          <text>24</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_12_out">
+          <text>48.01</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_13">
+        <description>14% for 36 months</description>
+        <inputEntry id="Rule_payment_factor_13_in0">
+          <text>0.14</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_13_in1">
+          <text>36</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_13_out">
+          <text>34.18</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_14">
+        <description>14% for 48 months</description>
+        <inputEntry id="Rule_payment_factor_14_in0">
+          <text>0.14</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_14_in1">
+          <text>48</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_14_out">
+          <text>27.33</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_payment_factor_15">
+        <description>14% for 60 months</description>
+        <inputEntry id="Rule_payment_factor_15_in0">
+          <text>0.14</text>
+        </inputEntry>
+        <inputEntry id="Rule_payment_factor_15_in1">
+          <text>60</text>
+        </inputEntry>
+        <outputEntry id="Rule_payment_factor_15_out">
+          <text>23.27</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="interest_rate" name="Interest Rate">
+    <variable id="Variable_interest_rate" name="Interest Rate" typeRef="number" />
+    <informationRequirement id="Requirement_interest_rate_risk_category">
+      <requiredDecision href="#risk_category" />
+    </informationRequirement>
+    <decisionTable id="DecisionTable_interest_rate" hitPolicy="UNIQUE">
+      <input id="Input_interest_rate_0" label="Risk Category">
+        <inputExpression id="InputExpression_interest_rate_0" typeRef="string">
+          <text>Risk Category</text>
+        </inputExpression>
+      </input>
+      <output id="Output_interest_rate" label="rate" name="rate" typeRef="number" />
+      <rule id="Rule_interest_rate_1">
+        <description>Low risk</description>
+        <inputEntry id="Rule_interest_rate_1_in0">
+          <text>"low"</text>
+        </inputEntry>
+        <outputEntry id="Rule_interest_rate_1_out">
+          <text>0.06</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_interest_rate_2">
+        <description>Medium risk</description>
+        <inputEntry id="Rule_interest_rate_2_in0">
+          <text>"medium"</text>
+        </inputEntry>
+        <outputEntry id="Rule_interest_rate_2_out">
+          <text>0.09</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_interest_rate_3">
+        <description>High or very high risk</description>
+        <inputEntry id="Rule_interest_rate_3_in0">
+          <text>"high", "very high"</text>
+        </inputEntry>
+        <outputEntry id="Rule_interest_rate_3_out">
+          <text>0.14</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="risk_category" name="Risk Category">
+    <variable id="Variable_risk_category" name="Risk Category" typeRef="string" />
+    <informationRequirement id="Requirement_risk_category_credit_score">
+      <requiredInput href="#credit_score_input" />
+    </informationRequirement>
+    <decisionTable id="DecisionTable_risk_category" hitPolicy="UNIQUE">
+      <input id="Input_risk_category_0" label="credit_score">
+        <inputExpression id="InputExpression_risk_category_0" typeRef="number">
+          <text>credit_score</text>
+        </inputExpression>
+      </input>
+      <output id="Output_risk_category" label="risk" name="risk" typeRef="string" />
+      <rule id="Rule_risk_category_1">
+        <description>740 or more</description>
+        <inputEntry id="Rule_risk_category_1_in0">
+          <text>&gt;= 740</text>
+        </inputEntry>
+        <outputEntry id="Rule_risk_category_1_out">
+          <text>"low"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_risk_category_2">
+        <description>670 to 739</description>
+        <inputEntry id="Rule_risk_category_2_in0">
+          <text>[670..740)</text>
+        </inputEntry>
+        <outputEntry id="Rule_risk_category_2_out">
+          <text>"medium"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_risk_category_3">
+        <description>580 to 669</description>
+        <inputEntry id="Rule_risk_category_3_in0">
+          <text>[580..670)</text>
+        </inputEntry>
+        <outputEntry id="Rule_risk_category_3_out">
+          <text>"high"</text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_risk_category_4">
+        <description>Below 580</description>
+        <inputEntry id="Rule_risk_category_4_in0">
+          <text>&lt; 580</text>
+        </inputEntry>
+        <outputEntry id="Rule_risk_category_4_out">
+          <text>"very high"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_loan_decision">
+      <dmndi:DMNShape id="DMNShape_loan_offer" dmnElementRef="loan_offer">
+        <dc:Bounds height="80" width="180" x="560" y="40" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_loan_status" dmnElementRef="loan_status">
+        <dc:Bounds height="80" width="180" x="260" y="200" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_reasons" dmnElementRef="reasons">
+        <dc:Bounds height="80" width="180" x="860" y="200" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_debt_to_income" dmnElementRef="debt_to_income">
+        <dc:Bounds height="80" width="180" x="560" y="340" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_monthly_payment" dmnElementRef="monthly_payment">
+        <dc:Bounds height="80" width="180" x="560" y="480" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_payment_factor" dmnElementRef="payment_factor">
+        <dc:Bounds height="80" width="180" x="560" y="620" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_interest_rate" dmnElementRef="interest_rate">
+        <dc:Bounds height="80" width="180" x="560" y="760" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_risk_category" dmnElementRef="risk_category">
+        <dc:Bounds height="80" width="180" x="560" y="900" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_monthly_debts" dmnElementRef="monthly_debts_input">
+        <dc:Bounds height="45" width="125" x="400" y="334.5" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_monthly_income" dmnElementRef="monthly_income_input">
+        <dc:Bounds height="45" width="125" x="400" y="390.5" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_loan_amount" dmnElementRef="loan_amount_input">
+        <dc:Bounds height="45" width="125" x="400" y="497.5" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_loan_term_months" dmnElementRef="loan_term_months_input">
+        <dc:Bounds height="45" width="125" x="400" y="637.5" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="DMNShape_credit_score" dmnElementRef="credit_score_input">
+        <dc:Bounds height="45" width="125" x="587.5" y="1040" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="DMNEdge_risk_category_credit_score" dmnElementRef="Requirement_risk_category_credit_score">
+        <di:waypoint x="650" y="1040" />
+        <di:waypoint x="650" y="980" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_interest_rate_risk_category" dmnElementRef="Requirement_interest_rate_risk_category">
+        <di:waypoint x="650" y="900" />
+        <di:waypoint x="650" y="840" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_payment_factor_interest_rate" dmnElementRef="Requirement_payment_factor_interest_rate">
+        <di:waypoint x="650" y="760" />
+        <di:waypoint x="650" y="700" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_payment_factor_loan_term_months" dmnElementRef="Requirement_payment_factor_loan_term_months">
+        <di:waypoint x="525" y="660" />
+        <di:waypoint x="560" y="660" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_monthly_payment_payment_factor" dmnElementRef="Requirement_monthly_payment_payment_factor">
+        <di:waypoint x="650" y="620" />
+        <di:waypoint x="650" y="560" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_monthly_payment_loan_amount" dmnElementRef="Requirement_monthly_payment_loan_amount">
+        <di:waypoint x="525" y="520" />
+        <di:waypoint x="560" y="520" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_debt_to_income_monthly_payment" dmnElementRef="Requirement_debt_to_income_monthly_payment">
+        <di:waypoint x="650" y="480" />
+        <di:waypoint x="650" y="420" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_debt_to_income_monthly_debts" dmnElementRef="Requirement_debt_to_income_monthly_debts">
+        <di:waypoint x="525" y="357" />
+        <di:waypoint x="560" y="357" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_debt_to_income_monthly_income" dmnElementRef="Requirement_debt_to_income_monthly_income">
+        <di:waypoint x="525" y="413" />
+        <di:waypoint x="560" y="413" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_loan_status_debt_to_income" dmnElementRef="Requirement_loan_status_debt_to_income">
+        <di:waypoint x="600" y="340" />
+        <di:waypoint x="600" y="240" />
+        <di:waypoint x="440" y="240" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_reasons_debt_to_income" dmnElementRef="Requirement_reasons_debt_to_income">
+        <di:waypoint x="700" y="340" />
+        <di:waypoint x="700" y="240" />
+        <di:waypoint x="860" y="240" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_loan_status_risk_category" dmnElementRef="Requirement_loan_status_risk_category">
+        <di:waypoint x="560" y="920" />
+        <di:waypoint x="350" y="920" />
+        <di:waypoint x="350" y="280" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_reasons_risk_category" dmnElementRef="Requirement_reasons_risk_category">
+        <di:waypoint x="740" y="940" />
+        <di:waypoint x="950" y="940" />
+        <di:waypoint x="950" y="280" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_loan_offer_risk_category" dmnElementRef="Requirement_loan_offer_risk_category">
+        <di:waypoint x="560" y="960" />
+        <di:waypoint x="200" y="960" />
+        <di:waypoint x="200" y="60" />
+        <di:waypoint x="560" y="60" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_loan_offer_loan_status" dmnElementRef="Requirement_loan_offer_loan_status">
+        <di:waypoint x="350" y="200" />
+        <di:waypoint x="350" y="95" />
+        <di:waypoint x="560" y="95" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_loan_offer_reasons" dmnElementRef="Requirement_loan_offer_reasons">
+        <di:waypoint x="950" y="200" />
+        <di:waypoint x="950" y="60" />
+        <di:waypoint x="740" y="60" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_loan_offer_monthly_payment" dmnElementRef="Requirement_loan_offer_monthly_payment">
+        <di:waypoint x="740" y="520" />
+        <di:waypoint x="780" y="520" />
+        <di:waypoint x="780" y="100" />
+        <di:waypoint x="740" y="100" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="DMNEdge_loan_offer_interest_rate" dmnElementRef="Requirement_loan_offer_interest_rate">
+        <di:waypoint x="740" y="800" />
+        <di:waypoint x="820" y="800" />
+        <di:waypoint x="820" y="80" />
+        <di:waypoint x="740" y="80" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

@@ -1,0 +1,155 @@
+{
+  "approve_low_risk": {
+    "tasks": {
+      "loan_application": {
+        "data": [
+          {
+            "credit_score": 760,
+            "monthly_income": 8000,
+            "monthly_debts": 400,
+            "loan_amount": 25000,
+            "loan_term_months": 60
+          }
+        ]
+      }
+    },
+    "expected_output_json": {
+      "credit_score": 760,
+      "monthly_income": 8000,
+      "monthly_debts": 400,
+      "loan_amount": 25000,
+      "loan_term_months": 60,
+      "loan_offer": {
+        "status": "approve",
+        "reasons": null,
+        "risk_category": "low",
+        "interest_rate": 0.06,
+        "monthly_payment": 483.25
+      }
+    }
+  },
+  "refer_high_risk": {
+    "tasks": {
+      "loan_application": {
+        "data": [
+          {
+            "credit_score": 640,
+            "monthly_income": 5000,
+            "monthly_debts": 300,
+            "loan_amount": 10000,
+            "loan_term_months": 36
+          }
+        ]
+      }
+    },
+    "expected_output_json": {
+      "credit_score": 640,
+      "monthly_income": 5000,
+      "monthly_debts": 300,
+      "loan_amount": 10000,
+      "loan_term_months": 36,
+      "loan_offer": {
+        "status": "refer",
+        "reasons": [
+          "High credit risk"
+        ],
+        "risk_category": "high",
+        "interest_rate": 0.14,
+        "monthly_payment": 341.8
+      }
+    }
+  },
+  "refer_debt_to_income_above_36": {
+    "tasks": {
+      "loan_application": {
+        "data": [
+          {
+            "credit_score": 700,
+            "monthly_income": 4000,
+            "monthly_debts": 900,
+            "loan_amount": 20000,
+            "loan_term_months": 36
+          }
+        ]
+      }
+    },
+    "expected_output_json": {
+      "credit_score": 700,
+      "monthly_income": 4000,
+      "monthly_debts": 900,
+      "loan_amount": 20000,
+      "loan_term_months": 36,
+      "loan_offer": {
+        "status": "refer",
+        "reasons": [
+          "Debt-to-income above 36%"
+        ],
+        "risk_category": "medium",
+        "interest_rate": 0.09,
+        "monthly_payment": 636
+      }
+    }
+  },
+  "decline_debt_to_income_above_43": {
+    "tasks": {
+      "loan_application": {
+        "data": [
+          {
+            "credit_score": 720,
+            "monthly_income": 3000,
+            "monthly_debts": 1200,
+            "loan_amount": 15000,
+            "loan_term_months": 24
+          }
+        ]
+      }
+    },
+    "expected_output_json": {
+      "credit_score": 720,
+      "monthly_income": 3000,
+      "monthly_debts": 1200,
+      "loan_amount": 15000,
+      "loan_term_months": 24,
+      "loan_offer": {
+        "status": "decline",
+        "reasons": [
+          "Debt-to-income above 43%"
+        ],
+        "risk_category": "medium",
+        "interest_rate": 0.09,
+        "monthly_payment": 685.2
+      }
+    }
+  },
+  "decline_low_credit_score": {
+    "tasks": {
+      "loan_application": {
+        "data": [
+          {
+            "credit_score": 550,
+            "monthly_income": 6000,
+            "monthly_debts": 200,
+            "loan_amount": 5000,
+            "loan_term_months": 12
+          }
+        ]
+      }
+    },
+    "expected_output_json": {
+      "credit_score": 550,
+      "monthly_income": 6000,
+      "monthly_debts": 200,
+      "loan_amount": 5000,
+      "loan_term_months": 12,
+      "loan_offer": {
+        "status": "decline",
+        "reasons": [
+          "Credit score below 580"
+        ],
+        "risk_category": "very high",
+        "interest_rate": 0.14,
+        "monthly_payment": 448.95
+      }
+    }
+  }
+}

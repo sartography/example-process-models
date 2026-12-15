@@ -1,0 +1,41 @@
+{
+  "title": "Loan application",
+  "type": "object",
+  "required": ["credit_score", "monthly_income", "monthly_debts", "loan_amount", "loan_term_months"],
+  "properties": {
+    "credit_score": {
+      "type": "integer",
+      "title": "Credit score",
+      "minimum": 300,
+      "maximum": 850,
+      "default": 700
+    },
+    "monthly_income": {
+      "type": "number",
+      "title": "Monthly income",
+      "exclusiveMinimum": 0,
+      "default": 6000
+    },
+    "monthly_debts": {
+      "type": "number",
+      "title": "Existing monthly debt payments",
+      "minimum": 0,
+      "default": 500
+    },
+    "loan_amount": {
+      "type": "integer",
+      "title": "Loan amount",
+      "description": "In steps of 1,000",
+      "minimum": 1000,
+      "maximum": 100000,
+      "multipleOf": 1000,
+      "default": 20000
+    },
+    "loan_term_months": {
+      "type": "integer",
+      "title": "Term (months)",
+      "enum": [12, 24, 36, 48, 60],
+      "default": 36
+    }
+  }
+}

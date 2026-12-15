@@ -1,0 +1,14 @@
+{
+    "description": "Decides a loan application with a FEEL decision graph: risk category, interest rate, rate sheet, payment, debt-to-income, status (Priority) and reasons (Collect), combined in one Loan Offer decision.",
+    "display_name": "FEEL Loan Approval",
+    "exception_notification_addresses": [],
+    "fault_or_suspend_on_exception": "fault",
+    "metadata_extraction_paths": [
+        {
+            "key": "loan_status",
+            "path": "loan_offer.status"
+        }
+    ],
+    "primary_file_name": "feel-loan-approval.bpmn",
+    "primary_process_id": "Process_feel_loan_approval"
+}

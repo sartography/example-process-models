@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:spiffworkflow="http://spiffworkflow.org/bpmn/schema/1.0/core" id="Definitions_feel_loan_approval" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_feel_loan_approval" name="FEEL Loan Approval" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_to_loan_application</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="loan_application" name="Loan application">
+      <bpmn:extensionElements>
+        <spiffworkflow:properties>
+          <spiffworkflow:property name="formJsonSchemaFilename" value="loan-application-schema.json" />
+          <spiffworkflow:property name="formUiSchemaFilename" value="loan-application-uischema.json" />
+        </spiffworkflow:properties>
+        <spiffworkflow:instructionsForEndUser>Enter the loan and the applicant's finances.
+
+The next task calls one decision, **Loan Offer**, in `loan_decision.dmn`. It is a FEEL decision graph:
+
+* **Risk Category** (Unique) from the credit score
+* **Interest Rate** (Unique) from the risk category
+* **Payment Factor** (Unique), a rate sheet: monthly payment per 1,000 for each rate and term
+* **Monthly Payment** from the factor and the loan amount
+* **Debt To Income** from the payment, existing debts and income
+* **Loan Status** (Priority): decline before refer before approve
+* **Reasons** (Collect): every rule that counts against the application
+* **Loan Offer** (boxed context): the results the process needs</spiffworkflow:instructionsForEndUser>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_to_loan_application</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_decide_loan</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:businessRuleTask id="decide_loan" name="Decide loan (FEEL decision graph)">
+      <bpmn:extensionElements>
+        <spiffworkflow:calledDecisionId>loan_offer</spiffworkflow:calledDecisionId>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_to_decide_loan</bpmn:incoming>
+      <bpmn:outgoing>Flow_to_status_gateway</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="status_gateway" name="Loan status?">
+      <bpmn:incoming>Flow_to_status_gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_approve</bpmn:outgoing>
+      <bpmn:outgoing>Flow_refer</bpmn:outgoing>
+      <bpmn:outgoing>Flow_decline</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:manualTask id="loan_approved" name="Loan approved">
+      <bpmn:extensionElements>
+        <spiffworkflow:instructionsForEndUser>## Loan approved
+
+* Loan: {{ loan_amount }} over {{ loan_term_months }} months
+* Risk category: {{ loan_offer.risk_category }}
+* Interest rate: {{ "%.0f"|format(loan_offer.interest_rate * 100) }}%
+* Monthly payment: {{ "%.2f"|format(loan_offer.monthly_payment) }}
+* Debt-to-income with this loan: {{ "%.1f"|format((monthly_debts + loan_offer.monthly_payment) / monthly_income * 100) }}%</spiffworkflow:instructionsForEndUser>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_approve</bpmn:incoming>
+      <bpmn:outgoing>Flow_approved_to_end</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="refer_to_underwriter" name="Refer to underwriter">
+      <bpmn:extensionElements>
+        <spiffworkflow:instructionsForEndUser>## Referred to an underwriter
+
+{% for reason in loan_offer.reasons or [] %}
+* {{ reason }}
+{% endfor %}
+
+* Loan: {{ loan_amount }} over {{ loan_term_months }} months
+* Risk category: {{ loan_offer.risk_category }}
+* Interest rate: {{ "%.0f"|format(loan_offer.interest_rate * 100) }}%
+* Monthly payment: {{ "%.2f"|format(loan_offer.monthly_payment) }}
+* Debt-to-income with this loan: {{ "%.1f"|format((monthly_debts + loan_offer.monthly_payment) / monthly_income * 100) }}%</spiffworkflow:instructionsForEndUser>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_refer</bpmn:incoming>
+      <bpmn:outgoing>Flow_refer_to_end</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="loan_declined" name="Loan declined">
+      <bpmn:extensionElements>
+        <spiffworkflow:instructionsForEndUser>## Loan declined
+
+{% for reason in loan_offer.reasons or [] %}
+* {{ reason }}
+{% endfor %}
+
+* Loan: {{ loan_amount }} over {{ loan_term_months }} months
+* Credit score: {{ credit_score }}
+* Debt-to-income with this loan: {{ "%.1f"|format((monthly_debts + loan_offer.monthly_payment) / monthly_income * 100) }}%</spiffworkflow:instructionsForEndUser>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_decline</bpmn:incoming>
+      <bpmn:outgoing>Flow_declined_to_end</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="EndEvent_approved">
+      <bpmn:incoming>Flow_approved_to_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_referred">
+      <bpmn:incoming>Flow_refer_to_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_declined">
+      <bpmn:incoming>Flow_declined_to_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_to_loan_application" sourceRef="StartEvent_1" targetRef="loan_application" />
+    <bpmn:sequenceFlow id="Flow_to_decide_loan" sourceRef="loan_application" targetRef="decide_loan" />
+    <bpmn:sequenceFlow id="Flow_to_status_gateway" sourceRef="decide_loan" targetRef="status_gateway" />
+    <bpmn:sequenceFlow id="Flow_approve" name="approve" sourceRef="status_gateway" targetRef="loan_approved">
+      <bpmn:conditionExpression>loan_offer["status"] == "approve"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_refer" name="refer" sourceRef="status_gateway" targetRef="refer_to_underwriter">
+      <bpmn:conditionExpression>loan_offer["status"] == "refer"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_decline" name="decline" sourceRef="status_gateway" targetRef="loan_declined">
+      <bpmn:conditionExpression>loan_offer["status"] == "decline"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_approved_to_end" sourceRef="loan_approved" targetRef="EndEvent_approved" />
+    <bpmn:sequenceFlow id="Flow_refer_to_end" sourceRef="refer_to_underwriter" targetRef="EndEvent_referred" />
+    <bpmn:sequenceFlow id="Flow_declined_to_end" sourceRef="loan_declined" targetRef="EndEvent_declined" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_feel_loan_approval">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="152" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="loan_application_di" bpmnElement="loan_application">
+        <dc:Bounds x="240" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="decide_loan_di" bpmnElement="decide_loan">
+        <dc:Bounds x="400" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="status_gateway_di" bpmnElement="status_gateway" isMarkerVisible="true">
+        <dc:Bounds x="560" y="175" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="620" y="213" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="loan_approved_di" bpmnElement="loan_approved">
+        <dc:Bounds x="700" y="40" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="refer_to_underwriter_di" bpmnElement="refer_to_underwriter">
+        <dc:Bounds x="700" y="160" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="loan_declined_di" bpmnElement="loan_declined">
+        <dc:Bounds x="700" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_approved_di" bpmnElement="EndEvent_approved">
+        <dc:Bounds x="862" y="62" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_referred_di" bpmnElement="EndEvent_referred">
+        <dc:Bounds x="862" y="182" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_declined_di" bpmnElement="EndEvent_declined">
+        <dc:Bounds x="862" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_to_loan_application_di" bpmnElement="Flow_to_loan_application">
+        <di:waypoint x="188" y="200" />
+        <di:waypoint x="240" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_decide_loan_di" bpmnElement="Flow_to_decide_loan">
+        <di:waypoint x="340" y="200" />
+        <di:waypoint x="400" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_to_status_gateway_di" bpmnElement="Flow_to_status_gateway">
+        <di:waypoint x="500" y="200" />
+        <di:waypoint x="560" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_approve_di" bpmnElement="Flow_approve">
+        <di:waypoint x="585" y="175" />
+        <di:waypoint x="585" y="80" />
+        <di:waypoint x="700" y="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="620" y="62" width="44" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_refer_di" bpmnElement="Flow_refer">
+        <di:waypoint x="610" y="200" />
+        <di:waypoint x="700" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="640" y="182" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_decline_di" bpmnElement="Flow_decline">
+        <di:waypoint x="585" y="225" />
+        <di:waypoint x="585" y="320" />
+        <di:waypoint x="700" y="320" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="620" y="302" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_approved_to_end_di" bpmnElement="Flow_approved_to_end">
+        <di:waypoint x="800" y="80" />
+        <di:waypoint x="862" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_refer_to_end_di" bpmnElement="Flow_refer_to_end">
+        <di:waypoint x="800" y="200" />
+        <di:waypoint x="862" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_declined_to_end_di" bpmnElement="Flow_declined_to_end">
+        <di:waypoint x="800" y="320" />
+        <di:waypoint x="862" y="320" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
